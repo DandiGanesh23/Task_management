@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TaskManagement — a full-stack to-do & task manager. Create, organise and complete tasks with priorities, categories, due dates and search.">
+  <meta name="theme-color" content="#6366f1">
+  <title>TaskManagement · To-Do &amp; Task Manager</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M18 33l10 10 18-21' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <noscript><p class="noscript">TaskManagement needs JavaScript enabled to run.</p></noscript>
+
+  <div class="app">
+
+    <div class="backdrop" id="backdrop" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Task filters">
+      <div class="sidebar-head">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+          <span class="brand-text">TaskManagement</span>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="side-section" aria-label="Task views">
+        <h2 class="side-title">Tasks</h2>
+        <ul class="side-list" id="viewList">
+          <li><button class="side-item" data-view="all">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <span>All tasks</span><span class="count" id="count-total">–</span>
+          </button></li>
+          <li><button class="side-item" data-view="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+            <span>Active</span><span class="count" id="count-active">–</span>
+          </button></li>
+          <li><button class="side-item" data-view="completed">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+            <span>Completed</span><span class="count" id="count-completed">–</span>
+          </button></li>
+          <li><button class="side-item" data-view="overdue">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Overdue</span><span class="count" id="count-overdue">–</span>
+          </button></li>
+        </ul>
+      </nav>
+
+      <nav class="side-section" aria-label="Filter by priority">
+        <h2 class="side-title">Priority</h2>
+        <ul class="side-list" id="priorityList">
+          <li><button class="side-item" data-priority="high"><span class="p-dot p-high"></span><span>High</span><span class="count" id="count-high">–</span></button></li>
+          <li><button class="side-item" data-priority="medium"><span class="p-dot p-medium"></span><span>Medium</span><span class="count" id="count-medium">–</span></button></li>
+          <li><button class="side-item" data-priority="low"><span class="p-dot p-low"></span><span>Low</span><span class="count" id="count-low">–</span></button></li>
+        </ul>
+      </nav>
+
+      <nav class="side-section" aria-label="Filter by category">
+        <h2 class="side-title">Categories</h2>
+        <ul class="side-list" id="categoryList"></ul>
+        <p class="side-empty" id="categoryEmpty" hidden>No categories yet — add one when creating a task.</p>
+      </nav>
+
+      <div class="sidebar-foot">
+        <p><kbd>N</kbd> new task &nbsp;·&nbsp; <kbd>/</kbd> search</p>
+      </div>
+    </aside>
+
+    <div class="main">
+
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="topbar-brand">
+          <span class="brand-mark sm" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+          <span class="topbar-title">TaskManagement</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <svg class="ico-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            <svg class="ico-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <section class="stats-card" aria-label="Progress overview">
+          <div class="stats-progress">
+            <div class="ring" role="img" aria-label="Completion percentage">
+              <svg viewBox="0 0 96 96" width="86" height="86" aria-hidden="true">
+                <circle class="ring-track" cx="48" cy="48" r="40"/>
+                <circle class="ring-fill" id="ringFill" cx="48" cy="48" r="40"/>
+              </svg>
+              <span class="ring-value" id="ringValue">0%</span>
+            </div>
+            <div class="stats-text">
+              <strong id="statsHeadline">Loading…</strong>
+              <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+              <small id="statsSub"></small>
+            </div>
+          </div>
+          <div class="stat-pills">
+            <button class="stat-pill" data-view="all" title="Show all tasks">
+              <span class="dot dot-total"></span><span class="stat-label">Total</span><span class="stat-num" id="statTotal">–</span>
+            </button>
+            <button class="stat-pill" data-view="active" title="Show active tasks">
+              <span class="dot dot-active"></span><span class="stat-label">Active</span><span class="stat-num" id="statActive">–</span>
+            </button>
+            <button class="stat-pill" data-view="completed" title="Show completed tasks">
+              <span class="dot dot-completed"></span><span class="stat-label">Done</span><span class="stat-num" id="statCompleted">–</span>
+            </button>
+            <button class="stat-pill" data-view="overdue" title="Show overdue tasks">
+              <span class="dot dot-overdue"></span><span class="stat-label">Overdue</span><span class="stat-num" id="statOverdue">–</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="toolbar" aria-label="Task toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="searchInput" type="search" placeholder="Search tasks…" aria-label="Search tasks" autocomplete="off">
+          </div>
+          <div class="select-wrap" title="Sort tasks">
+            <label class="sr-only" for="sortSelect">Sort tasks</label>
+            <select id="sortSelect">
+              <option value="created_desc">Newest first</option>
+              <option value="created_asc">Oldest first</option>
+              <option value="due_asc">Due date · soonest</option>
+              <option value="due_desc">Due date · latest</option>
+              <option value="priority_desc">Priority · high → low</option>
+              <option value="title_asc">Title · A–Z</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="addBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Add task</span>
+          </button>
+        </section>
+
+        <div class="active-filters" id="activeFilters" hidden></div>
+
+        <section class="task-list" id="taskList" aria-label="Task list"></section>
+
+        <footer class="list-footer" id="listFooter"></footer>
+      </main>
+    </div>
+  </div>
+
+  <div class="overlay" id="taskModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <header class="modal-head">
+        <h2 id="taskModalTitle">Add task</h2>
+        <button class="icon-btn" id="taskModalClose" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <form id="taskForm" novalidate>
+        <div class="field">
+          <label for="fTitle">Title <span class="req" aria-hidden="true">*</span></label>
+          <input id="fTitle" name="title" type="text" maxlength="200" placeholder="e.g. Prepare presentation slides" autocomplete="off" required>
+          <p class="field-error" id="err-title" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="fDesc">Description <span class="opt">optional</span></label>
+          <textarea id="fDesc" name="description" rows="3" maxlength="1000" placeholder="Add details, links or notes…"></textarea>
+          <p class="field-error" id="err-description" role="alert"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fDue">Due date <span class="opt">optional</span></label>
+            <input id="fDue" name="dueDate" type="date">
+            <p class="field-error" id="err-dueDate" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="fCategory">Category <span class="opt">optional</span></label>
+            <input id="fCategory" name="category" type="text" maxlength="50" list="categoryOptions" placeholder="e.g. Work" autocomplete="off">
+            <p class="field-error" id="err-category" role="alert"></p>
+          </div>
+        </div>
+
+        <fieldset class="field priority-field">
+          <legend>Priority</legend>
+          <div class="segmented" id="prioritySeg">
+            <label class="seg-opt"><input type="radio" name="priority" value="low"><span>Low</span></label>
+            <label class="seg-opt"><input type="radio" name="priority" value="medium" checked><span>Medium</span></label>
+            <label class="seg-opt"><input type="radio" name="priority" value="high"><span>High</span></label>
+          </div>
+          <p class="field-error" id="err-priority" role="alert"></p>
+        </fieldset>
+
+        <footer class="modal-foot">
+          <button type="button" class="btn btn-ghost" id="taskCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="taskSubmitBtn">Add task</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+  <datalist id="categoryOptions"></datalist>
+
+  <div class="overlay" id="confirmModal" hidden>
+    <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <div class="confirm-body">
+        <span class="confirm-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>
+        </span>
+        <h2 id="confirmTitle">Delete task?</h2>
+        <p id="confirmText">This action cannot be undone.</p>
+      </div>
+      <footer class="modal-foot center">
+        <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+        <button class="btn btn-danger" id="confirmOk">Delete</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a32cef17f9283ce2',t:'MTc4ODAyMDk1OQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
